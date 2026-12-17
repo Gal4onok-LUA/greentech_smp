@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>КПК ПСМП — Greentech RP</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --line: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --ok: #22c55e;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .hidden { display: none !important; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 16px; }
+    header {
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    .cross {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--danger);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 900;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .grid { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); }
+    .field-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    h2 { margin: 0 0 10px; font-size: 16px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea, button {
+      font: inherit;
+      color: var(--text);
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      padding: 8px 10px;
+    }
+    input, select, textarea { width: 100%; }
+    textarea { min-height: 62px; resize: vertical; }
+    button {
+      cursor: pointer;
+      background: #1d4ed8;
+      border-color: #2563eb;
+      font-weight: 600;
+      width: auto;
+    }
+    button:hover { filter: brightness(1.08); }
+    button.sec { background: #334155; border-color: #475569; }
+    button.ok { background: #15803d; border-color: #16a34a; }
+    button.warn { background: #b45309; border-color: #d97706; }
+    button.danger { background: #b91c1c; border-color: #dc2626; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab { background: var(--panel); border-color: var(--line); color: var(--muted); }
+    .tab.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #334155;
+    }
+    .b-red { background: rgba(239,68,68,.2); color: #fca5a5; border: 1px solid #ef4444; }
+    .b-warn { background: rgba(245,158,11,.2); color: #fcd34d; border: 1px solid #f59e0b; }
+    .b-ok { background: rgba(34,197,94,.2); color: #86efac; border: 1px solid #22c55e; }
+    .b-blue { background: rgba(56,189,248,.2); color: #7dd3fc; border: 1px solid #38bdf8; }
+    .item {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      border-radius: 9px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+    .login-box { max-width: 390px; margin: 72px auto; }
+    .alert-banner {
+      background: rgba(239,68,68,.2);
+      border: 2px solid var(--danger);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .toast-wrap {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      display: grid;
+      gap: 8px;
+      max-width: 360px;
+      z-index: 60;
+    }
+    .toast {
+      background: #0f172a;
+      border: 2px solid var(--warn);
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.55);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <div class="cross">+</div>
+        <div>
+          <div>КПК ПСМП · Greentech RP</div>
+          <div class="muted" id="connStatus">Подключение к облачной базе...</div>
+        </div>
+      </div>
+      <div class="row hidden" id="userBar">
+        <span class="badge b-blue" id="userInfo"></span>
+        <button class="sec" id="soundBtn" type="button">Включить звук / уведомления</button>
+        <button class="danger" id="logoutBtn" type="button">Выйти</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="loginView" class="card login-box">
+      <h2>Вход в КПК ПСМП</h2>
+      <p class="muted">Аккаунты выдаёт администратор подстанции. Первый вход: <b>admin</b> / <b>admin123</b>.</p>
+      <form id="loginForm" class="grid">
+        <div>
+          <label for="loginUser">Логин</label>
+          <input id="loginUser" required autocomplete="username" />
+        </div>
+        <div>
+          <label for="loginPass">Пароль</label>
+          <input id="loginPass" type="password" required autocomplete="current-password" />
+        </div>
+        <button type="submit">Войти</button>
+        <div class="muted" id="loginErr" style="color:#fca5a5"></div>
+      </form>
+    </section>
+
+    <section id="appView" class="hidden">
+      <div id="crewAlertBox" class="alert-banner hidden"></div>
+
+      <nav class="tabs" id="tabsBar">
+        <button class="tab active" data-tab="dispatch" type="button">Диспетчерская и вызовы</button>
+        <button class="tab" data-tab="crew" type="button">КПК бригады</button>
+        <button class="tab" data-tab="crews" type="button">Бригады</button>
+        <button class="tab" data-tab="admin" type="button">Аккаунты (Админ)</button>
+      </nav>
+
+      <section id="tab-dispatch" class="grid">
+        <div class="card" id="newCallCard">
+          <h2>Регистрация вызова</h2>
+          <form id="callForm" class="grid">
+            <div class="field-grid">
+              <div>
+                <label for="cAddress">Адрес / ориентир (Greentech RP)</label>
+                <input id="cAddress" required placeholder="Южный, ул. Мира, 14" />
+              </div>
+              <div>
+                <label for="cPatient">Пострадавший (Ник / примета)</label>
+                <input id="cPatient" placeholder="Мужчина в чёрной куртке" />
+              </div>
+              <div>
+                <label for="cPhone">Телефон</label>
+                <input id="cPhone" placeholder="555-123" />
+              </div>
+              <div>
+                <label for="cPriority">Срочность</label>
+                <select id="cPriority">
+                  <option value="Экстренный">Экстренный</option>
+                  <option value="Неотложный">Неотложный</option>
+                </select>
+              </div>
+              <div>
+                <label for="cCrew">Назначить бригаду сразу</label>
+                <select id="cCrew"></select>
+              </div>
+            </div>
+            <div>
+              <label for="cReason">Повод к вызову и примечание</label>
+              <textarea id="cReason" required placeholder="ДТП, без сознания"></textarea>
+            </div>
+            <button type="submit">Зарегистрировать вызов</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+            <h2 style="margin:0">Журнал вызовов</h2>
+            <select id="callFilter" style="width:auto">
+              <option value="active">Активные</option>
+              <option value="all">Все</option>
+              <option value="Завершён">Завершённые</option>
+            </select>
+          </div>
+          <div id="callsList"></div>
+        </div>
+      </section>
+
+      <section id="tab-crew" class="grid hidden">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <h2 style="margin:0">Активная бригада</h2>
+            <select id="activeCrewSelect" style="width:auto"></select>
+          </div>
+          <p class="muted" style="margin:6px 0 0">Держите эту вкладку открытой во время смены (можно во втором окне или на телефоне).</p>
+        </div>
+        <div id="crewCallsList"></div>
+      </section>
+
+      <section id="tab-crews" class="grid grid-2 hidden">
+        <div class="card" id="createCrewCard">
+          <h2>Создать бригаду вручную</h2>
+          <form id="crewForm" class="grid">
+            <div>
+              <label for="bName">Номер / позывной</label>
+              <input id="bName" required placeholder="Бригада №102" />
+            </div>
+            <div>
+              <label for="bProfile">Профиль</label>
+              <select id="bProfile">
+                <option value="Линейная">Линейная</option>
+                <option value="Фельдшерская">Фельдшерская</option>
+                <option value="Реанимационная (БИТ/АиР)">Реанимационная (БИТ/АиР)</option>
+                <option value="Педиатрическая">Педиатрическая</option>
+              </select>
+            </div>
+            <div>
+              <label for="bMembers">Состав бригады</label>
+              <input id="bMembers" placeholder="Ivan_Petrov, Anna_Sokolova" />
+            </div>
+            <div>
+              <label for="bVehicle">Борт / госномер</label>
+              <input id="bVehicle" placeholder="А001МР 52" />
+            </div>
+            <button type="submit">Добавить бригаду</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Бригады на линии</h2>
+          <div id="crewsList"></div>
+        </div>
+      </section>
+
+      <section id="tab-admin" class="grid grid-2 hidden">
+        <div class="card">
+          <h2>Создать аккаунт</h2>
+          <form id="accountForm" class="grid">
+            <div>
+              <label for="uLogin">Логин</label>
+              <input id="uLogin" required />
+            </div>
+            <div>
+              <label for="uPass">Пароль</label>
+              <input id="uPass" type="password" required />
+            </div>
+            <div>
+              <label for="uFullName">Никнейм / ФИО</label>
+              <input id="uFullName" required placeholder="Ivan_Petrov" />
+            </div>
+            <div>
+              <label for="uRole">Роль</label>
+              <select id="uRole">
+                <option value="dispatcher">Диспетчер</option>
+                <option value="crew">Бригада</option>
+                <option value="admin">Администратор</option>
+              </select>
+            </div>
+            <div>
+              <label for="uCrew">Привязка к бригаде</label>
+              <select id="uCrew"></select>
+            </div>
+            <button type="submit">Создать аккаунт</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Список аккаунтов</h2>
+          <div id="usersList"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    const SUPABASE_URL = "YOUR_PROJECT_URL";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const SESSION_KEY = "psmp_gt_session_v1";
+
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      "\"": "&quot;",
+      "'": "&#39;"
+    }[m]));
+
+    async function sha256(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("psmp-gt:" + text));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function isConfigured() {
+      return SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
+    }
+
+    async function sbFetch(path, options = {}) {
+      const headers = {
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      };
+      const res = await fetch(SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/" + path, {
+        ...options,
+        headers
+      });
+      if (!res.ok) {
+        const msg = await res.text().catch(() => String(res.status));
+        throw new Error(msg || ("HTTP " + res.status));
+      }
+      if (res.status === 204) return null;
+      const text = await res.text();
+      return text ? JSON.parse(text) : null;
+    }
+
+    let state = { users: [], crews: [], calls: [], alerts: [] };
+    let session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+    let seenAlerts = new Set();
+    let initialLoadDone = false;
+
+    function playAlertSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [880, 660, 880].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "square";
+          osc.frequency.value = freq;
+          gain.gain.value = 0.09;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.16);
+          osc.stop(ctx.currentTime + i * 0.16 + 0.13);
+        });
+      } catch (_) {}
+    }
+
+    function toast(title, body) {
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.innerHTML = "<strong>" + esc(title) + "</strong><div style=\"margin-top:4px;font-size:13px\">" + esc(body) + "</div>";
+      document.getElementById("toastWrap").prepend(el);
+      setTimeout(() => el.remove(), 10000);
+    }
+
+    function watchedCrewId() {
+      if (!session) return "";
+      if (session.role === "crew" && session.crew_id) return session.crew_id;
+      return document.getElementById("activeCrewSelect").value || "";
+    }
+
+    function canDispatch() {
+      return Boolean(session && (session.role === "admin" || session.role === "dispatcher"));
+    }
+
+    function crewName(id) {
+      const found = state.crews.find((c) => c.id === id);
+      return found ? found.name : "Не назначена";
+    }
+
+    function roleLabel(r) {
+      if (r === "admin") return "Администратор";
+      if (r === "dispatcher") return "Диспетчер";
+      return "Бригада";
+    }
+
+    async function refreshAll() {
+      if (!isConfigured()) {
+        document.getElementById("connStatus").textContent = "Укажите SUPABASE_URL и SUPABASE_ANON_KEY в index.html";
+        render();
+        return;
+      }
+      try {
+        const [users, crews, calls, alerts] = await Promise.all([
+          sbFetch("psmp_users?select=id,login,full_name,role,crew_id&order=login.asc"),
+          sbFetch("psmp_crews?select=*&order=name.asc"),
+          sbFetch("psmp_calls?select=*&order=created_at.desc&limit=100"),
+          sbFetch("psmp_alerts?select=*&order=created_at.desc&limit=40")
+        ]);
+        document.getElementById("connStatus").textContent = "Онлайн · синхронизация каждые 2.5 сек";
+        state.users = users || [];
+        state.crews = crews || [];
+        state.calls = calls || [];
+        state.alerts = alerts || [];
+
+        if (!initialLoadDone) {
+          state.alerts.forEach((a) => seenAlerts.add(a.id));
+          initialLoadDone = true;
+        } else {
+          processAlerts();
+        }
+        render();
+      } catch (err) {
+        document.getElementById("connStatus").textContent = "Ошибка БД: " + err.message;
+      }
+    }
+
+    async function ensureSeedAdmin() {
+      if (!isConfigured()) return;
+      try {
+        const rows = await sbFetch("psmp_users?select=id&role=eq.admin&limit=1");
+        if (!rows || !rows.length) {
+          await sbFetch("psmp_users", {
+            method: "POST",
+            headers: { "Prefer": "return=minimal" },
+            body: JSON.stringify({
+              id: "admin-seed",
+              login: "admin",
+              pass_hash: await sha256("admin123"),
+              full_name: "Администратор ПСМП",
+              role: "admin",
+              crew_id: ""
+            })
+          });
+        }
+      } catch (_) {}
+    }
+
+    function processAlerts() {
+      const myCrew = watchedCrewId();
+      for (const a of state.alerts) {
+        if (seenAlerts.has(a.id)) continue;
+        seenAlerts.add(a.id);
+        if (!session) continue;
+        if (myCrew && a.crew_id === myCrew) {
+          playAlertSound();
+          toast(a.title, a.body);
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification(a.title, { body: a.body });
+          }
+        } else if (canDispatch()) {
+          toast(a.title, a.body);
+        }
+      }
+    }
+
+    async function notifyCrew(call, crew) {
+      await sbFetch("psmp_alerts", {
+        method: "POST",
+        headers: { "Prefer": "return=minimal" },
+        body: JSON.stringify({
+          id: uid(),
+          call_id: call.id,
+          crew_id: crew.id,
+          title: "Вызов назначен: " + crew.name,
+          body: call.priority + " · " + call.address + " — " + call.reason
+        })
+      });
+    }
+
+    function render() {
+      if (!session) {
+        document.getElementById("loginView").classList.remove("hidden");
+        document.getElementById("appView").classList.add("hidden");
+        document.getElementById("userBar").classList.add("hidden");
+        return;
+      }
+
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("userBar").classList.remove("hidden");
+      document.getElementById("userInfo").textContent = session.full_name + " · " + roleLabel(session.role);
+
+      document.querySelector('[data-tab="admin"]').classList.toggle("hidden", session.role !== "admin");
+      document.getElementById("newCallCard").classList.toggle("hidden", !canDispatch());
+      document.getElementById("createCrewCard").classList.toggle("hidden", !canDispatch());
+
+      document.getElementById("cCrew").innerHTML = "<option value=\"\">— Не назначать —</option>" +
+        state.crews.map((c) => "<option value=\"" + esc(c.id) + "\">" + esc(c.name) + " (" + esc(c.status) + ")</option>").join("");
+      document.getElementById("uCrew").innerHTML = "<option value=\"\">— Без привязки —</option>" +
+        state.crews.map((c) => "<option value=\"" + esc(c.id) + "\">" + esc(c.name) + "</option>").join("");
+
+      const activeSel = document.getElementById("activeCrewSelect");
+      const firstCrewId = state.crews.length ? state.crews[0].id : "";
+      const keep = activeSel.value || session.crew_id || firstCrewId;
+      activeSel.innerHTML = state.crews.map((c) => "<option value=\"" + esc(c.id) + "\">" + esc(c.name) + "</option>").join("");
+      if (state.crews.some((c) => c.id === keep)) activeSel.value = keep;
+      activeSel.disabled = session.role === "crew" && Boolean(session.crew_id);
+
+      const myCrew = watchedCrewId();
+      const pending = state.calls.filter((c) => c.crew_id === myCrew && c.status === "Назначен");
+      const banner = document.getElementById("crewAlertBox");
+      if (myCrew && pending.length) {
+        const c = pending[0];
+        banner.classList.remove("hidden");
+        banner.innerHTML =
+          "<div class=\"row\" style=\"justify-content:space-between;\">" +
+            "<div>" +
+              "<strong>НОВЫЙ ВЫЗОВ — " + esc(crewName(myCrew)).toUpperCase() + "</strong>" +
+              "<div>" + esc(c.priority) + " · <b>" + esc(c.address) + "</b> — " + esc(c.reason) + "</div>" +
+            "</div>" +
+            "<button class=\"ok\" data-status=\"" + esc(c.id) + "\" data-next=\"Принят бригадой\" type=\"button\">Принять вызов</button>" +
+          "</div>";
+      } else {
+        banner.classList.add("hidden");
+      }
+
+      const filter = document.getElementById("callFilter").value;
+      const calls = state.calls.filter((c) => {
+        if (filter === "active") return c.status !== "Завершён";
+        if (filter === "Завершён") return c.status === "Завершён";
+        return true;
+      });
+
+      document.getElementById("callsList").innerHTML = calls.length ? calls.map((c) => {
+        const prioCls = c.priority === "Экстренный" ? "b-red" : "b-warn";
+        const resultHtml = c.result ? "<div class=\"muted\" style=\"margin-top:4px\">Итог: " + esc(c.result) + "</div>" : "";
+        const actionsHtml = canDispatch()
+          ? "<div class=\"row\" style=\"margin-top:8px\">" +
+              "<select data-assign=\"" + esc(c.id) + "\" style=\"width:auto\">" +
+                "<option value=\"\">— Назначить бригаду —</option>" +
+                state.crews.map((cr) =>
+                  "<option value=\"" + esc(cr.id) + "\"" + (cr.id === c.crew_id ? " selected" : "") + ">" +
+                  esc(cr.name) + " (" + esc(cr.status) + ")</option>"
+                ).join("") +
+              "</select>" +
+              "<button class=\"sec\" data-edit=\"" + esc(c.id) + "\" type=\"button\">Изменить</button>" +
+              "<button class=\"danger\" data-del-call=\"" + esc(c.id) + "\" type=\"button\">Удалить</button>" +
+            "</div>"
+          : "";
+        return "<div class=\"item\">" +
+          "<div class=\"row\" style=\"justify-content:space-between;\">" +
+            "<div>" +
+              "<span class=\"badge " + prioCls + "\">" + esc(c.priority) + "</span> " +
+              "<span class=\"badge b-blue\">" + esc(c.status) + "</span> " +
+              "<strong>" + esc(c.address) + "</strong>" +
+            "</div>" +
+            "<span class=\"muted\">" + new Date(c.created_at).toLocaleString("ru-RU") + "</span>" +
+          "</div>" +
+          "<div style=\"margin:6px 0\">" + esc(c.reason) + "</div>" +
+          "<div class=\"muted\">Пострадавший: " + esc(c.patient || "—") + " · Тел.: " + esc(c.phone || "—") + " · Бригада: <b>" + esc(crewName(c.crew_id)) + "</b></div>" +
+          resultHtml +
+          actionsHtml +
+        "</div>";
+      }).join("") : "<div class=\"muted\">Вызовов нет.</div>";
+
+      const crewCalls = state.calls.filter((c) => c.crew_id === myCrew && c.status !== "Завершён");
+      document.getElementById("crewCallsList").innerHTML = crewCalls.length ? crewCalls.map((c) =>
+        "<div class=\"card\">" +
+          "<div class=\"row\" style=\"justify-content:space-between;\">" +
+            "<strong>" + esc(c.address) + "</strong>" +
+            "<span class=\"badge b-blue\">" + esc(c.status) + "</span>" +
+          "</div>" +
+          "<div style=\"margin:6px 0\">" + esc(c.reason) + "</div>" +
+          "<div class=\"muted\">Пострадавший: " + esc(c.patient || "—") + " · Тел.: " + esc(c.phone || "—") + "</div>" +
+          "<div class=\"row\" style=\"margin-top:10px\">" +
+            "<button class=\"ok\" data-status=\"" + esc(c.id) + "\" data-next=\"Принят бригадой\" type=\"button\">Принят</button>" +
+            "<button data-status=\"" + esc(c.id) + "\" data-next=\"В пути\" type=\"button\">В пути</button>" +
+            "<button class=\"warn\" data-status=\"" + esc(c.id) + "\" data-next=\"На месте\" type=\"button\">На месте</button>" +
+            "<button class=\"warn\" data-status=\"" + esc(c.id) + "\" data-next=\"Госпитализация\" type=\"button\">Госпитализация</button>" +
+            "<button class=\"sec\" data-finish=\"" + esc(c.id) + "\" type=\"button\">Завершить</button>" +
+          "</div>" +
+        "</div>"
+      ).join("") : "<div class=\"card muted\">Активных вызовов на выбранную бригаду нет.</div>";
+
+      const statuses = ["Свободна", "На вызове", "Перерыв", "Вне линии"];
+      document.getElementById("crewsList").innerHTML = state.crews.length ? state.crews.map((cr) => {
+        const stCls = cr.status === "Свободна" ? "b-ok" : "b-warn";
+        const controls = canDispatch()
+          ? "<div class=\"row\" style=\"margin-top:8px\">" +
+              "<select data-crew-status=\"" + esc(cr.id) + "\" style=\"width:auto\">" +
+                statuses.map((st) => "<option value=\"" + st + "\"" + (cr.status === st ? " selected" : "") + ">" + st + "</option>").join("") +
+              "</select>" +
+              "<button class=\"danger\" data-del-crew=\"" + esc(cr.id) + "\" type=\"button\">Удалить</button>" +
+            "</div>"
+          : "";
+        return "<div class=\"item\">" +
+          "<div class=\"row\" style=\"justify-content:space-between;\">" +
+            "<strong>" + esc(cr.name) + "</strong>" +
+            "<span class=\"badge " + stCls + "\">" + esc(cr.status) + "</span>" +
+          "</div>" +
+          "<div class=\"muted\">" + esc(cr.profile) + " · Борт: " + esc(cr.vehicle || "—") + "</div>" +
+          "<div class=\"muted\">Состав: " + esc(cr.members || "—") + "</div>" +
+          controls +
+        "</div>";
+      }).join("") : "<div class=\"muted\">Бригад пока нет.</div>";
+
+      document.getElementById("usersList").innerHTML = state.users.map((u) => {
+        const delBtn = u.id !== session.id
+          ? "<div style=\"margin-top:6px\"><button class=\"danger\" data-del-user=\"" + esc(u.id) + "\" type=\"button\">Удалить</button></div>"
+          : "";
+        return "<div class=\"item\">" +
+          "<div class=\"row\" style=\"justify-content:space-between;\">" +
+            "<div><strong>" + esc(u.full_name) + "</strong> <span class=\"muted\">(" + esc(u.login) + ")</span></div>" +
+            "<span class=\"badge b-blue\">" + roleLabel(u.role) + "</span>" +
+          "</div>" +
+          "<div class=\"muted\">" + (u.crew_id ? "Бригада: " + esc(crewName(u.crew_id)) : "Без привязки к бригаде") + "</div>" +
+          delBtn +
+        "</div>";
+      }).join("");
+    }
+
+    document.getElementById("tabsBar").addEventListener("click", (e) => {
+      const tab = e.target.dataset.tab;
+      if (!tab) return;
+      document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      ["dispatch", "crew", "crews", "admin"].forEach((t) => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isConfigured()) {
+        document.getElementById("loginErr").textContent = "Сначала вставьте SUPABASE_URL и SUPABASE_ANON_KEY в index.html.";
+        return;
+      }
+      const login = document.getElementById("loginUser").value.trim();
+      const passHash = await sha256(document.getElementById("loginPass").value);
+      try {
+        const rows = await sbFetch(
+          "psmp_users?select=id,login,full_name,role,crew_id&login=eq." +
+          encodeURIComponent(login) + "&pass_hash=eq." + encodeURIComponent(passHash) + "&limit=1"
+        );
+        const user = rows && rows.length ? rows[0] : null;
+        if (!user) {
+          document.getElementById("loginErr").textContent = "Неверный логин или пароль.";
+          return;
+        }
+        document.getElementById("loginErr").textContent = "";
+        session = user;
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        if (user.role === "crew") document.querySelector('[data-tab="crew"]').click();
+        render();
+      } catch (err) {
+        document.getElementById("loginErr").textContent = "Ошибка подключения: " + err.message;
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      session = null;
+      sessionStorage.removeItem(SESSION_KEY);
+      render();
+    });
+
+    document.getElementById("soundBtn").addEventListener("click", () => {
+      playAlertSound();
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission();
+      }
+      toast("Звук активен", "Оповещения о назначении вызовов включены.");
+    });
+
+    document.getElementById("callForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const crewId = document.getElementById("cCrew").value;
+      const call = {
+        id: uid(),
+        address: document.getElementById("cAddress").value.trim(),
+        patient: document.getElementById("cPatient").value.trim(),
+        phone: document.getElementById("cPhone").value.trim(),
+        priority: document.getElementById("cPriority").value,
+        reason: document.getElementById("cReason").value.trim(),
+        crew_id: crewId,
+        status: crewId ? "Назначен" : "Новый",
+        result: ""
+      };
+      await sbFetch("psmp_calls", {
+        method: "POST",
+        headers: { "Prefer": "return=minimal" },
+        body: JSON.stringify(call)
+      });
+      if (crewId) {
+        await sbFetch("psmp_crews?id=eq." + encodeURIComponent(crewId), {
+          method: "PATCH",
+          headers: { "Prefer": "return=minimal" },
+          body: JSON.stringify({ status: "На вызове" })
+        });
+        const crew = state.crews.find((c) => c.id === crewId);
+        if (crew) await notifyCrew(call, crew);
+      }
+      e.target.reset();
+      await refreshAll();
+    });
+
+    document.getElementById("crewForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await sbFetch("psmp_crews", {
+        method: "POST",
+        headers: { "Prefer": "return=minimal" },
+        body: JSON.stringify({
+          id: uid(),
+          name: document.getElementById("bName").value.trim(),
+          profile: document.getElementById("bProfile").value,
+          members: document.getElementById("bMembers").value.trim(),
+          vehicle: document.getElementById("bVehicle").value.trim(),
+          status: "Свободна"
+        })
+      });
+      e.target.reset();
+      await refreshAll();
+    });
+
+    document.getElementById("accountForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const login = document.getElementById("uLogin").value.trim();
+      try {
+        await sbFetch("psmp_users", {
+          method: "POST",
+          headers: { "Prefer": "return=minimal" },
+          body: JSON.stringify({
+            id: uid(),
+            login,
+            pass_hash: await sha256(document.getElementById("uPass").value),
+            full_name: document.getElementById("uFullName").value.trim(),
+            role: document.getElementById("uRole").value,
+            crew_id: document.getElementById("uCrew").value
+          })
+        });
+        e.target.reset();
+        toast("Готово", "Аккаунт " + login + " создан.");
+        await refreshAll();
+      } catch (_) {
+        toast("Ошибка", "Логин уже занят или нет доступа к БД.");
+      }
+    });
+
+    document.body.addEventListener("change", async (e) => {
+      if (e.target.id === "callFilter" || e.target.id === "activeCrewSelect") {
+        render();
+        return;
+      }
+      if (e.target.dataset.assign) {
+        const callId = e.target.dataset.assign;
+        const crewId = e.target.value;
+        const call = state.calls.find((c) => c.id === callId);
+        if (!call) return;
+        await sbFetch("psmp_calls?id=eq." + encodeURIComponent(callId), {
+          method: "PATCH",
+          headers: { "Prefer": "return=minimal" },
+          body: JSON.stringify({
+            crew_id: crewId,
+            status: crewId ? "Назначен" : "Новый"
+          })
+        });
+        if (crewId) {
+          await sbFetch("psmp_crews?id=eq." + encodeURIComponent(crewId), {
+            method: "PATCH",
+            headers: { "Prefer": "return=minimal" },
+            body: JSON.stringify({ status: "На вызове" })
+          });
+          const crew = state.crews.find((c) => c.id === crewId);
+          if (crew) await notifyCrew(call, crew);
+        }
+        await refreshAll();
+      }
+      if (e.target.dataset.crewStatus) {
+        await sbFetch("psmp_crews?id=eq." + encodeURIComponent(e.target.dataset.crewStatus), {
+          method: "PATCH",
+          headers: { "Prefer": "return=minimal" },
+          body: JSON.stringify({ status: e.target.value })
+        });
+        await refreshAll();
+      }
+    });
+
+    document.body.addEventListener("click", async (e) => {
+      const t = e.target;
+      if (t.dataset.status) {
+        await sbFetch("psmp_calls?id=eq." + encodeURIComponent(t.dataset.status), {
+          method: "PATCH",
+          headers: { "Prefer": "return=minimal" },
+          body: JSON.stringify({ status: t.dataset.next })
+        });
+        await refreshAll();
+      }
+      if (t.dataset.finish) {
+        const call = state.calls.find((c) => c.id === t.dataset.finish);
+        const note = prompt("Итог вызова / стационар:", (call && call.result) ? call.result : "Помощь оказана на месте");
+        if (note === null) return;
+        await sbFetch("psmp_calls?id=eq." + encodeURIComponent(t.dataset.finish), {
+          method: "PATCH",
+          headers: { "Prefer": "return=minimal" },
+          body: JSON.stringify({ status: "Завершён", result: note.trim() })
+        });
+        if (call && call.crew_id) {
+          await sbFetch("psmp_crews?id=eq." + encodeURIComponent(call.crew_id), {
+            method: "PATCH",
+            headers: { "Prefer": "return=minimal" },
+            body: JSON.stringify({ status: "Свободна" })
+          });
+        }
+        await refreshAll();
+      }
+      if (t.dataset.edit) {
+        const call = state.calls.find((c) => c.id === t.dataset.edit);
+        const nextReason = prompt("Обновите повод / примечание:", call ? call.reason : "");
+        if (nextReason !== null && nextReason.trim()) {
+          await sbFetch("psmp_calls?id=eq." + encodeURIComponent(t.dataset.edit), {
+            method: "PATCH",
+            headers: { "Prefer": "return=minimal" },
+            body: JSON.stringify({ reason: nextReason.trim() })
+          });
+          await refreshAll();
+        }
+      }
+      if (t.dataset.delCall) {
+        await sbFetch("psmp_calls?id=eq." + encodeURIComponent(t.dataset.delCall), { method: "DELETE" });
+        await refreshAll();
+      }
+      if (t.dataset.delCrew) {
+        await sbFetch("psmp_crews?id=eq." + encodeURIComponent(t.dataset.delCrew), { method: "DELETE" });
+        await refreshAll();
+      }
+      if (t.dataset.delUser) {
+        await sbFetch("psmp_users?id=eq." + encodeURIComponent(t.dataset.delUser), { method: "DELETE" });
+        await refreshAll();
+      }
+    });
+
+    (async () => {
+      await ensureSeedAdmin();
+      await refreshAll();
+      setInterval(refreshAll, 2500);
+    })();
+  </script>
+</body>
+</html>
